@@ -1,7 +1,29 @@
-﻿#include "memory.h"
+#include "memory.h"
 #include <stdarg.h>
 
-/* 전역 데이터 정의 */
+/*
+ * ====================================================================
+ *  data.c - 공통 데이터 / 입력 / 출력 처리
+ * ====================================================================
+ *  [1주차] 프로그램의 기반 기능
+ *    기억을 담는 전역 배열을 정의하고, 텍스트 파일로 저장 / 불러오기를 한다.
+ *    잘못된 입력에 강한 입력 함수(숫자, 한 줄, 예/아니오, 날짜)를 제공한다.
+ *    선택지를 네모 박스로 출력하고, 입력 뒤 빈 줄을 자동으로 넣는다.
+ *    기억 개수 세기, 날짜 + 번호로 기억 찾기 같은 공용 조회 함수를 제공한다.
+ *
+ *  활용한 C 문법 / 함수
+ *    - 구조체 배열 / 전역 변수 : Memory memories[MAX_MEMORY]
+ *    - 파일 입출력 : fopen, fclose, fprintf, fscanf, fgets, sscanf
+ *    - 입력 : fgets + strtol (scanf 대신 사용해 입력 버퍼 문제와 문자 입력 오류를 방지)
+ *    - 문자열 함수 : strcmp, strcpy, strcat, strlen, strcspn
+ *    - 가변 인자 : va_list, va_start, vsnprintf (printf 를 대체하는 out_printf)
+ *    - 포인터 / 포인터 배열 : const char* const* items
+ *    - 비트 연산 : UTF-8 글자 길이 판별 (0xE0, 0xC0 ...)
+ *    - static 함수 : 이 파일 안에서만 쓰는 도우미 함수
+ * ====================================================================
+ */
+
+/* 전역 데이터 정의 (memory.h 의 extern 선언에 대응) */
 Memory memories[MAX_MEMORY];
 int    memory_count = 0;
 int    next_id = 1;
@@ -30,6 +52,7 @@ int save_data(void)
     return 1;
 }
 
+/* 저장 파일을 읽어 memories 배열을 채운다. (sscanf 의 %[^|] 로 구분자 '|' 앞까지 읽음) */
 int load_data(void)
 {
     FILE* fp = fopen(DATA_FILE, "r");
@@ -67,6 +90,7 @@ int load_data(void)
  */
 static int blank_pending = 0;
 
+/* printf 대신 쓰는 출력 함수 (가변 인자). 입력 직후라면 빈 줄을 먼저 한 줄 출력한다. */
 int out_printf(const char* fmt, ...)
 {
     char buf[2048];
@@ -108,6 +132,7 @@ void read_line(char* buf, int size)
  * 한글은 콘솔에서 2칸을 차지하므로, 글자 폭을 직접 계산해서 오른쪽 테두리를 맞춘다.
  * 소스가 UTF-8 이든 CP949(Visual Studio 기본) 이든 둘 다 처리한다.
  */
+/* 문자열이 UTF-8 인지 검사 (비트 연산으로 각 글자의 바이트 구조 확인) */
 static int is_utf8_string(const char* s)
 {
     const unsigned char* p = (const unsigned char*)s;
@@ -126,6 +151,7 @@ static int is_utf8_string(const char* s)
     return 1;
 }
 
+/* 콘솔에서 차지하는 칸 수 계산 (한글 = 2칸, 영문 = 1칸) */
 static int display_width(const char* s)
 {
     const unsigned char* p = (const unsigned char*)s;
@@ -161,6 +187,7 @@ static int display_width(const char* s)
     return w;
 }
 
+/* 선택지 배열을 네모 박스로 출력. 가장 긴 줄에 맞춰 폭을 정하고 오른쪽 테두리를 정렬한다. */
 void print_box(const char* title, const char* const* items, int n, int inline_mode)
 {
     const char* rows[32];
@@ -238,6 +265,7 @@ int ask_date(char* date, const char* prompt)
     }
 }
 
+/* 해당 분류(GOOD/BAD)이면서 ARCHIVE 상태인 기억의 개수 */
 int count_archive(MemoryType type)
 {
     int n = 0;
@@ -247,6 +275,7 @@ int count_archive(MemoryType type)
     return n;
 }
 
+/* 해당 날짜의 기억 개수 (ARCHIVE, TRASH 모두 포함) */
 int count_by_date(const char* date)
 {
     int n = 0;
@@ -256,6 +285,7 @@ int count_by_date(const char* date)
     return n;
 }
 
+/* 날짜 + 번호로 기억을 찾아 배열 index 반환 (없으면 -1) */
 int find_memory(const char* date, int seq)
 {
     for (int i = 0; i < memory_count; i++) {
