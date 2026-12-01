@@ -1,12 +1,24 @@
-﻿#include "memory.h"
+#include "memory.h"
 
 /*
- * [2주차] GOOD ARCHIVE / BAD ARCHIVE 기본 조회
+ * ====================================================================
+ *  archive.c - GOOD ARCHIVE / BAD ARCHIVE
+ * ====================================================================
+ *  [2주차] 분류별 기억 조회 (+ 3주차 휴지통 이동 연결)
+ *    ARCHIVE 상태이고 분류가 일치하는 기억만 보여 준다. (TRASH 는 제외)
+ *    출력 순서 : 날짜 오름차순 -> 같은 날짜 안에서는 seq 오름차순
+ *    번호는 GOOD/BAD 통합 번호(seq)를 그대로 보여 준다.
+ *      (예: GOOD 목록에 [1], [3] 이 나오면 [2] 는 같은 날짜의 BAD 기억)
+ *    BAD ARCHIVE 에서는 목록 확인 후 휴지통으로 보낼지 묻는다.
  *
- * - status 가 ARCHIVE 이고 type 이 일치하는 기억만 출력한다. (TRASH 는 제외)
- * - 출력 순서: 날짜 오름차순 -> 같은 날짜 안에서는 seq(입력 순서) 오름차순
- * - 번호는 GOOD/BAD 를 구분하지 않는 날짜별 통합 번호(seq)를 그대로 보여 준다.
- *   (예: GOOD ARCHIVE 에 [1], [3] 이 나오면 [2] 는 같은 날짜의 BAD 기억이라는 뜻)
+ *  활용한 C 문법 / 함수
+ *    - 정렬 알고리즘 : 삽입 정렬 (while 로 한 칸씩 밀어 넣기)
+ *    - index 배열 : 구조체를 직접 옮기지 않고 위치(index)만 모아 정렬
+ *    - const 포인터 : const Memory* 로 읽기 전용 접근
+ *    - 문자열 비교 : strcmp (날짜 문자열 비교로 날짜 순서 판단), strcpy
+ *    - 삼항 연산자 : (type == TYPE_GOOD) ? "GOOD" : "BAD"
+ *    - 함수 재사용 : collect_sorted, show_archive 를 검색 / 휴지통에서도 사용
+ * ====================================================================
  */
 
  /* a 가 b 보다 앞에 와야 하면 1 : 날짜 -> seq 순 */
@@ -71,11 +83,13 @@ int show_archive(MemoryType type)
     return n;
 }
 
+/* 메뉴 2 : GOOD 기억 목록만 보여 준다. */
 void menu_good_archive(void)
 {
     show_archive(TYPE_GOOD);
 }
 
+/* 메뉴 3 : BAD 기억 목록을 보여 주고, 원하면 휴지통 이동(trash_move.c)으로 연결 */
 void menu_bad_archive(void)
 {
     if (show_archive(TYPE_BAD) == 0) return;
