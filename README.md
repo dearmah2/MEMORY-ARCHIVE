@@ -43,7 +43,7 @@
 
 ## 🔄 기억의 흐름
 
-mermaid
+```mermaid
 flowchart TD
     A[RECORD<br/>기억 기록] --> B{분류}
     B -->|GOOD, 행복 지수 +1| C[GOOD ARCHIVE]
@@ -53,10 +53,11 @@ flowchart TD
     E --> G[파쇄 / 소각<br/>삭제 · +0]
     E --> H[정화 세탁<br/>삭제 · +2]
     E --> I[전체 비우기<br/>삭제 · +0]
-
+```
 
 ## 📁 파일 구조 및 역할
 
+```text
 .
 ├── main.c          # 프로그램 진입점, 메인 메뉴
 ├── memory.h        # 공용 헤더 (구조체, 전역 변수, 함수 선언)
@@ -68,6 +69,7 @@ flowchart TD
 ├── trash.c         # 휴지통 처리 + 애니메이션
 ├── happiness.c     # 행복 지수 관리
 └── reset.c         # 전체 초기화
+```
 
 ### `main.c`
 - 프로그램 시작 시 `load_data()` 로 저장된 데이터를 불러오고, 메인 메뉴를 반복 출력합니다.
