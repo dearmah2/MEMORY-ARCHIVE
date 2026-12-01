@@ -43,15 +43,16 @@
 
 ## 🔄 기억의 흐름
 
-
- RECORD ──► ARCHIVE (GOOD / BAD)
-                         │  BAD 만 가능
-                         ▼
-                    TRASH BIN
-        ┌────────────────┼────────────────┐
-        ▼                ▼                ▼
-   원인 해결          파쇄 / 소각          정화(세탁)
-   (+1, 삭제)        (+0, 삭제)         (+2, 삭제)
+mermaid
+flowchart TD
+    A[RECORD<br/>기억 기록] --> B{분류}
+    B -->|GOOD, 행복 지수 +1| C[GOOD ARCHIVE]
+    B -->|BAD, 변화 없음| D[BAD ARCHIVE]
+    D -->|휴지통으로 이동| E[TRASH BIN]
+    E --> F[원인 해결<br/>삭제 · +1]
+    E --> G[파쇄 / 소각<br/>삭제 · +0]
+    E --> H[정화 세탁<br/>삭제 · +2]
+    E --> I[전체 비우기<br/>삭제 · +0]
 
 
 ## 📁 파일 구조 및 역할
