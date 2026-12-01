@@ -1,4 +1,4 @@
-﻿#include "memory.h"
+#include "memory.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -9,19 +9,33 @@ static void pause_ms(int ms) { usleep(ms * 1000); }
 #endif
 
 /*
- * TRASH BIN
+ * ====================================================================
+ *  trash.c - TRASH BIN (휴지통)
+ * ====================================================================
+ *  [3~4주차] 휴지통 목록, 기억 처리 3가지, 전체 비우기, 애니메이션
+ *    [3주차] show_trash()  : 휴지통 목록 확인
+ *    [4주차] 개별 처리 / 전체 비우기 / 처리 연출(ASCII 애니메이션)
  *
- * [3주차] show_trash()  : 휴지통 목록 확인
- * [4주차] 개별 처리 / 전체 비우기
+ *    행복 지수 규칙
+ *      원인 해결 후 삭제      +1
+ *      파쇄 또는 소각 후 삭제 +0
+ *      정화(세탁) 후 삭제     +2
+ *      휴지통 전체 비우기     +0
  *
- * 행복 지수 규칙
- *   원인 해결 후 삭제   +1
- *   파쇄 또는 소각 후 삭제 +0
- *   정화(세탁) 후 삭제  +2
- *   휴지통 전체 비우기  +0
+ *    중복 반영 방지 : 처리가 끝나면 기억을 배열에서 삭제하므로
+ *                     같은 기억으로 점수가 두 번 반영될 수 없다.
  *
- * 중복 반영 방지: 처리가 끝나면 기억을 배열에서 삭제하므로
- * 같은 기억으로 점수가 두 번 반영될 수 없다.
+ *  활용한 C 문법 / 함수
+ *    - 배열 요소 삭제 : 뒤의 요소를 앞으로 당기고 개수를 줄임 (delete_memory)
+ *    - 역순 반복 : 삭제하면서 순회할 때 index 가 밀리지 않도록 뒤에서부터
+ *    - 구조체 Frame + 구조체 배열 초기화 : 애니메이션 한 장면을 데이터로 저장
+ *    - #define 매크로 (인자 있는 매크로) : BODY(e, m) 으로 표정만 바꿔 캐릭터 조립
+ *    - sizeof 로 배열 길이 계산 : FRAME_COUNT(arr)
+ *    - 조건부 컴파일 : #ifdef _WIN32 (Windows / 리눅스·맥 모두 동작)
+ *    - ANSI 이스케이프 코드 : "\033[nA" 로 커서를 위로 올려 같은 자리에 덮어쓰기
+ *    - printf 폭 지정 : %-*s, %*s (박스 안 글자 정렬), fflush(stdout)
+ *    - static 함수 / static const 배열 : 파일 안에서만 쓰는 도우미
+ * ====================================================================
  */
 
  /* ---------- 목록 ---------- */
@@ -183,6 +197,7 @@ static const Frame burn_frames[] = {
 
 static int ansi_ok = 1;   /* 커서 이동(ANSI) 사용 가능 여부 */
 
+/* ANSI 커서 이동을 쓸 수 있게 설정 (Windows 는 가상 터미널 모드를 켠다) */
 static void enable_ansi(void)
 {
 #ifdef _WIN32
@@ -196,6 +211,7 @@ static void enable_ansi(void)
 #endif
 }
 
+/* 프레임 1장을 박스 모양으로 그린다. (화면 8줄 + 구분선 + 자막) */
 static void draw_frame(const Frame* f)
 {
     printf("\n  +----------------------+\n");
@@ -211,6 +227,7 @@ static void draw_frame(const Frame* f)
     fflush(stdout);
 }
 
+/* 프레임 배열을 순서대로 재생. 두 번째 장면부터는 커서를 올려 이전 장면 위에 덮어쓴다. */
 static void play_frames(const Frame* frames, int count)
 {
     enable_ansi();
@@ -287,6 +304,7 @@ static int process_wash(int index)
 
 /* ---------- 개별 처리 ---------- */
 
+/* 날짜 + 번호로 휴지통의 기억을 골라 3가지 처리 방식 중 하나를 실행한다. */
 static void handle_one_memory(void)
 {
     char date[DATE_LEN];
@@ -346,6 +364,7 @@ static void handle_one_memory(void)
 
 /* ---------- 전체 비우기 (행복 지수 변화 없음) ---------- */
 
+/* 휴지통의 모든 기억을 삭제한다. (확인 질문 후, 행복 지수 변화 없음) */
 static void empty_trash(void)
 {
     int trash_count = 0;
@@ -373,6 +392,7 @@ static void empty_trash(void)
 
 /* ---------- 메뉴 ---------- */
 
+/* 메뉴 5 : 휴지통 목록을 보여 주고 처리 / 비우기 / 돌아가기를 선택하게 한다. */
 void menu_trash(void)
 {
     while (1) {
