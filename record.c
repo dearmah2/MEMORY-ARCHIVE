@@ -1,19 +1,27 @@
-﻿#include "memory.h"
+#include "memory.h"
 
 /*
- * [2주차] RECORD - 날짜/기억 입력, GOOD/BAD 분류, 날짜별 통합 순서 번호
+ * ====================================================================
+ *  record.c - RECORD (기억 기록)
+ * ====================================================================
+ *  [2주차] 기억 입력, GOOD/BAD 분류, 날짜별 순서 번호
+ *    날짜와 기억 내용을 입력받고 GOOD / BAD 로 분류해 저장한다.
+ *    같은 날짜 안에서는 GOOD/BAD 구분 없이 입력 순서대로 번호(seq)를 붙인다.
+ *    GOOD 기억을 기록하면 행복 지수가 +1 오른다.
  *
- * Memory 구조체 필드 채우는 방법
- *   id      : next_id++ (고유 ID, 삭제해도 재사용하지 않음)
- *   date    : 사용자가 입력한 날짜 (YYYY-MM-DD)
- *   seq     : 같은 날짜 안의 입력 순서 (GOOD/BAD 구분 없이 통합)
- *   content : 사용자가 입력한 기억 내용
- *   type    : TYPE_GOOD / TYPE_BAD
- *   status  : 새로 기록한 기억은 항상 STATUS_ARCHIVE
+ *  활용한 C 문법 / 함수
+ *    - 문자열 검사 : strlen, 반복문으로 한 글자씩 검사, atoi 로 숫자 변환
+ *    - 윤년 계산 : 조건 연산(&&, ||, %)과 배열(월별 일수)
+ *    - 구조체 포인터 : Memory* m = &memories[...]; m->id = ...
+ *    - 문자열 복사 : strcpy, strncpy (+ 끝에 '\0' 직접 넣어 안전하게 복사)
+ *    - do-while : 같은 날짜에 기억을 계속 입력
+ *    - static 함수 / static const 배열 : 파일 안에서만 쓰는 입력 도우미
+ * ====================================================================
  */
 
  /* ---------- 날짜 검증 ---------- */
 
+/* 윤년 판별 : 4의 배수이면서 100의 배수가 아니거나, 400의 배수 */
 static int is_leap_year(int y)
 {
     return (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0);
@@ -84,7 +92,13 @@ static int next_seq_for_date(const char* date)
 
 /* ---------- 기억 1건 추가 ---------- */
 
-/* 성공 시 배열에 추가된 기억의 seq 반환, 실패 시 0 */
+/*
+ * 기억 1건을 memories 배열 끝에 추가한다. 성공 시 seq 반환, 실패 시 0.
+ * Memory 필드 채우는 방법
+ *   id      : next_id++ (고유 ID, 삭제해도 재사용하지 않음)
+ *   seq     : 같은 날짜 안의 입력 순서 (GOOD/BAD 통합)
+ *   status  : 새로 기록한 기억은 항상 STATUS_ARCHIVE
+ */
 static int add_memory(const char* date, const char* content, MemoryType type)
 {
     if (memory_count >= MAX_MEMORY) {
@@ -112,6 +126,7 @@ static int add_memory(const char* date, const char* content, MemoryType type)
 
 /* ---------- 입력 보조 ---------- */
 
+/* 기억 내용 입력. 빈 입력은 다시 받고, 저장 파일 구분자 '|' 는 공백으로 바꾼다. */
 static int input_content(char* content)
 {
     while (1) {
@@ -130,6 +145,7 @@ static int input_content(char* content)
     }
 }
 
+/* GOOD(1) / BAD(2) 선택. 잘못 입력하면 다시 묻는다. */
 static MemoryType input_type(void)
 {
     while (1) {
@@ -161,6 +177,7 @@ static int ask_continue(void)
 
 /* ---------- 메뉴 ---------- */
 
+/* RECORD 메뉴 : 날짜 입력 -> (내용 입력 -> 분류 선택 -> 저장) 반복 -> 파일 저장 */
 void menu_record(void)
 {
     char date[DATE_LEN];
