@@ -1,7 +1,21 @@
-﻿/*
- * memory.h - 모든 .c 파일이 공유하는 헤더
- * 규칙: 각 .c 파일의 맨 첫 줄에서 #include "memory.h" 를 할 것
- *       (Visual Studio용 _CRT_SECURE_NO_WARNINGS 가 다른 include보다 먼저 정의돼야 함)
+/*
+ * ====================================================================
+ *  memory.h - 모든 .c 파일이 공유하는 헤더
+ * ====================================================================
+ *  [1주차] 자료 구조 설계
+ *    기억 1건을 담는 구조체 Memory 와 분류(GOOD/BAD), 상태(ARCHIVE/TRASH)를 정의한다.
+ *    전역 데이터와 각 파일의 함수 원형(선언)을 한곳에 모아 둔다.
+ *    규칙: 각 .c 파일의 맨 첫 줄에서 #include "memory.h" 를 할 것
+ *          (Visual Studio 용 _CRT_SECURE_NO_WARNINGS 가 가장 먼저 정의돼야 함)
+ *
+ *  활용한 C 문법 / 함수
+ *    - struct, typedef : 기억 1건을 하나의 자료형 Memory 로 묶음
+ *    - enum : GOOD/BAD, ARCHIVE/TRASH 를 읽기 쉬운 이름으로 표현
+ *    - #define 매크로 : MAX_MEMORY, DATE_LEN 등 상수, printf -> out_printf 치환
+ *    - #ifndef / #define / #endif : 헤더 중복 포함 방지 (인클루드 가드)
+ *    - extern : 다른 파일(data.c)에 정의된 전역 변수를 공유
+ *    - 함수 원형 선언 : 파일을 나눠도 서로의 함수를 호출할 수 있게 함
+ * ====================================================================
  */
 #ifndef MEMORY_H
 #define MEMORY_H
@@ -27,9 +41,11 @@ int out_printf(const char* fmt, ...);
 #define CONTENT_LEN  256
 #define DATA_FILE    "memory_data.txt"
 
+/* enum : 정수 0, 1 대신 의미 있는 이름으로 분류와 상태를 표현 */
 typedef enum { TYPE_GOOD = 0, TYPE_BAD = 1 } MemoryType;
 typedef enum { STATUS_ARCHIVE = 0, STATUS_TRASH = 1 } MemoryStatus;
 
+/* 기억 1건 = 구조체 1개. 프로그램 전체가 이 구조체 배열(memories)로 동작한다. */
 typedef struct {
     int          id;                   /* 고유 ID (삭제해도 재사용 안 함) */
     char         date[DATE_LEN];       /* 기록 날짜 */
