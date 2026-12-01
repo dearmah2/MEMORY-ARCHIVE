@@ -1,13 +1,23 @@
-﻿#include "memory.h"
+#include "memory.h"
 
 /*
- * [3주차] BAD 기억 -> TRASH BIN 이동
+ * ====================================================================
+ *  trash_move.c - BAD 기억 -> TRASH BIN 이동
+ * ====================================================================
+ *  [3주차] 휴지통으로 보내기
+ *    BAD ARCHIVE 목록을 본 뒤 호출된다. (archive.c 의 menu_bad_archive)
+ *    날짜 + 번호로 기억을 고른다. (번호는 날짜마다 1부터 시작하므로 날짜가 필요)
+ *    이동 = status 를 STATUS_TRASH 로 바꾸는 것뿐이다. 행복 지수는 변하지 않는다.
  *
- *  - BAD ARCHIVE 목록을 본 뒤 호출된다. (archive.c 의 menu_bad_archive)
- *  - 날짜 + 번호로 기억을 고른다. (번호는 날짜마다 1부터 시작하므로 날짜가 필요)
- *  - 이동 = status 를 STATUS_TRASH 로 바꾸는 것뿐이다. 행복 지수는 변하지 않는다.
+ *  활용한 C 문법 / 함수
+ *    - 구조체 포인터 : Memory* m = &memories[idx]; m->status = STATUS_TRASH;
+ *    - 조건 검사 : GOOD 선택, 이미 휴지통에 있는 경우 등 예외를 continue 로 처리
+ *    - while(1) + return : 취소하거나 더 이동할 기억이 없을 때까지 반복
+ *    - 함수 재사용 : ask_date, find_memory, ask_yes_no, save_data
+ * ====================================================================
  */
 
+/* 날짜 + 번호로 BAD 기억을 골라 확인 후 휴지통으로 이동하고 저장한다. */
 void move_bad_to_trash(void)
 {
     if (count_archive(TYPE_BAD) == 0) {
